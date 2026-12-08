@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.streamlit/secrets.toml
+data/captured/*.db
+data/captured/*.csv
+reports/*.pdf
+reports/*.csv
+*.log
+.DS_Store
+Thumbs.db
