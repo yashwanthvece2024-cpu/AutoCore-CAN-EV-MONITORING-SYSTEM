@@ -1,56 +1,39 @@
 # CURRENT STATUS — AutoCore-CAN EV
 
-**Last Updated:** 2026-12-08  
-**Current Development Phase:** PHASE 1 (`DONE`) → PHASE 2 — Database & Professional Dashboard (`NEXT`)
+**Last Updated:** 2026-12-10  
+**Current Development Phase:** Audit (`DONE`) → Technical Corrections & Core Automotive Functionality (`IN PROGRESS`)
 
 ---
 
 ## 1. Status Overview
-* **PHASE 0 — Project Foundation:** `DONE`
-* **PHASE 1 — Software Simulation Backend:** `DONE` (`13/13 pytest` passing)
-* **PHASE 2 — 9-Page Dashboard & SQLite Persistence:** `NOT IMPLEMENTED` (Next)
-* **PHASE 3 — Diagnostics & Validation Logic (UDS / Automated Test Runner):** `NOT IMPLEMENTED`
-* **PHASE 4 — ML Anomaly Monitor:** `NOT IMPLEMENTED`
-* **PHASE 5 — Live Hardware Integration (ESP32 + STM32):** `NEEDS HARDWARE`
-* **PHASE 6 — Final Validation & GenHacks Submission:** `NOT IMPLEMENTED`
+* **PHASE 0 — Foundation & Audit:** `DONE`
+* **PHASE 1 — Simulation Backend & Protocol Codecs:** `DONE` (`18/18` verified earlier)
+* **PHASE 2 — Traceability, ECU Fault Validation & Dashboard:** `IN PROGRESS`
+  * `core/traceability.py`, `core/validation.py`, `tests/test_validation.py` — `NEEDS VERIFICATION` (authored; pending local `pytest` run)
+  * Pages 1–2 (`core/ui_theme.py`, `pages/overview.py`, `pages/can_monitor.py`, upgraded `app.py`) — `NEEDS VERIFICATION` (pending disk confirmation)
+  * Pages 3–9 (`bms_vcu.py`, `fault_testing.py`, `diagnostics.py`, `ml_anomaly.py`, `guided_testing.py`, `reports.py`) — `NOT IMPLEMENTED`
+* **PHASE 3 — UDS Diagnostics & Performance Evidence:** `NOT IMPLEMENTED`
+* **PHASE 4 — ML Anomaly Analysis:** `NOT IMPLEMENTED`
+* **PHASE 5 — Live Hardware Integration (ESP32-D0WD-V3 + STM32F103):** `NEEDS HARDWARE`
+* **PHASE 6 — GenHacks 2026 Submission (Deadline: Dec 27, 2026, 3:30 AM IST):** `NOT IMPLEMENTED`
 
-## 2. Files Created
-* `docs/PROJECT_CHARTER.md` — `DONE`
-* `docs/CURRENT_STATUS.md` — `DONE`
-* `requirements.txt` — `DONE`
-* `.gitignore` — `DONE`
-* `config/settings.py` — `DONE`
-* `config/can_protocol.py` — `DONE`
-* `core/models.py` — `DONE`
-* `core/event_manager.py` — `DONE`
-* `communication/can_decoder.py` — `DONE`
-* `communication/transport_base.py` — `DONE`
-* `communication/mock_transport.py` — `DONE`
-* `simulation/bms_simulator.py` — `DONE`
-* `simulation/fault_generator.py` — `DONE`
-* `simulation/vcu_simulator.py` — `DONE`
-* `diagnostics/dtc_manager.py` — `DONE`
-* `app.py` — `DONE` (Phase 0 smoke-test shell; to be upgraded in Phase 2)
-* `tests/test_protocol.py` — `DONE`
-* `tests/test_mock_transport.py` — `DONE`
+## 2. Files Added / Modified This Session
+* `docs/DECISION_LOG.md` — `CREATED` (awaiting user approval on `DEC-001`, `DEC-002`, `DEC-003`)
+* `docs/VERIFICATION_MATRIX.md` — `CREATED`
+* `docs/CURRENT_STATUS.md` — `UPDATED`
+* `core/traceability.py` — `CREATED` (`FaultTraceRecord`, `TraceEvent`)
+* `core/validation.py` — `CREATED` (`ECUValidationEngine`, 9 scenarios incl. `RECOVERY`, monotonic timing)
+* `tests/test_validation.py` — `CREATED` (12 new acceptance tests)
 
-## 3. Environment & Installation Status
-* **Python:** `3.12.10` (`DONE`)
-* **Virtual Environment (`.venv`):** Active (`DONE`)
-* **Pinned Dependencies (`requirements.txt`):** Installed (`DONE`)
-* **Git Repository:** Initialized (`Git 2.56.1`) (`DONE`)
-* **Windows Note:** Application Control blocks unsigned `.venv\Scripts\*.exe` wrappers — always run `python -m pip`, `python -m pytest`, and `python -m streamlit`.
+## 3. Tests Executed & Actual Outputs
+* Prior verified suite: `18 passed in 0.40s` (`test_protocol.py`, `test_mock_transport.py`, `test_database.py`).
+* New suite (`tests/test_validation.py`): `NEEDS VERIFICATION` — user to execute `python -m pytest -v` locally.
 
-## 4. Tests Executed & Results
-* `python -m pytest -v` → **13 passed in 0.07s**
-  * `tests/test_protocol.py`: 4 passed (CAN `0x180`/`0x181` encode/decode, negative current, DLC check)
-  * `tests/test_mock_transport.py`: 9 passed (lifecycle, normal op, timeout + safe state + recovery, invalid voltage isolation, invalid SOC isolation, repeat counter `C00103`, unknown ID `C00104`, flood `C00105`, stale sequence `C00106`)
-* `python -m streamlit run app.py` → Verified dark theme & simulation banner on `localhost:8501`.
+## 4. Open Protocol Decisions & Hardware Dependencies
+* **Awaiting Approval (`docs/DECISION_LOG.md`):** `DEC-001` (`0x183` for VCU accepted current/SOC + bxCAN health), `DEC-002` (`C00107` for `INVALID_SOC`), `DEC-003` (`0x182` byte layout).
+* **Hardware `[VERIFY]`:** Exact STM32F103 package/CAN pins, ESP32-D0WD-V3 TWAI TX/RX pins, SN65HVD230 wiring and 120 Ω bus termination.
 
-## 5. Known Errors / Open `[VERIFY]` Items
-* No runtime or test errors.
-* `[VERIFY]` Byte layout for CAN ID `0x182` and bitmask positions in `FaultFlag` when STM32 firmware is implemented.
-* `[VERIFY]` DTC assignment for `INVALID_SOC` scenario before Phase 3.
-
-## 6. Exact Next Task
-**Phase 2 — Step 1:** Implement the SQLite persistence layer (`database/db.py` and `database/repositories.py`) to store CAN events, DTC records, test results, ML predictions, and test-run metadata, plus database unit tests.
+## 5. Exact Next Task
+1. User confirms disk state (`git status`) and runs `python -m pytest -v` (expected: `30 passed`).
+2. User approves/selects options for `DEC-001`, `DEC-002`, and `DEC-003`.
+3. Build Showcase-4 **Page 3 (`pages/bms_vcu.py`)**, **Page 4 (`pages/fault_testing.py` wired directly to `ECUValidationEngine` & `FaultTraceRecord`)**, and **Page 5 (DTC Manager)**.

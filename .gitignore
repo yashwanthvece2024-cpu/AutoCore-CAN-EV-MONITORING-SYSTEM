@@ -11,3 +11,4 @@ reports/*.csv
 *.log
 .DS_Store
 Thumbs.db
+*.db*
