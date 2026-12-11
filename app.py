@@ -13,7 +13,7 @@ from config.settings import (
 from core.event_manager import EventManager
 from core.ui_theme import inject_theme, render_top_header
 from database.repositories import AutoCoreRepository
-from pages import can_monitor, overview
+from pages import bms_vcu, can_monitor, fault_testing, overview
 
 logger = configure_logging()
 
@@ -51,7 +51,6 @@ _init_session_state()
 em: EventManager = st.session_state.event_manager
 repo: AutoCoreRepository = st.session_state.repo
 
-# --- Sidebar Navigation & Transport Controls ---
 with st.sidebar:
     st.markdown(f"### {PROJECT_NAME}")
     st.caption("ECU Validation Workstation")
@@ -126,7 +125,6 @@ with st.sidebar:
     if connected and chosen_fault != em.active_fault_mode:
         em.set_fault_mode(chosen_fault)
 
-# --- Top Workstation Header Bar (Showcase-4) ---
 render_top_header(
     mode=em.transport.mode,
     connected=em.transport.is_connected(),
@@ -139,6 +137,10 @@ def _render_active_page() -> None:
         overview.render(em, repo)
     elif selected_page == "2. Live CAN Monitor":
         can_monitor.render(em, repo)
+    elif selected_page == "3. BMS & VCU Monitoring":
+        bms_vcu.render(em, repo)
+    elif selected_page == "4. Fault Injection & Validation":
+        fault_testing.render(em, repo)
     else:
         st.markdown(f"### {selected_page}")
         st.info(
