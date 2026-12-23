@@ -12,3 +12,13 @@ reports/*.csv
 .DS_Store
 Thumbs.db
 *.db*
+*.zip
+*.7z
+*.rar
+*.bak
+*.backup*
+*-Backup-*/
+venv/
+.env
+.env.*
+!.env.example

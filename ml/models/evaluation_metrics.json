@@ -1,0 +1,66 @@
+{
+  "model_type": "RandomForestClassifier (n_estimators=120, max_depth=10)",
+  "trained_at": "2026-12-12 18:36:10",
+  "dataset_source": "SIMULATION_CAPTURES (Not Physical Hardware)",
+  "split_strategy": "Session-Separated (7 train / 3 unseen test sessions per class)",
+  "train_windows": 1575,
+  "test_windows": 675,
+  "classes": [
+    "Normal",
+    "Flooding-like",
+    "Fuzzing-like",
+    "Sequence anomaly",
+    "Signal anomaly"
+  ],
+  "precision": 0.9208,
+  "recall": 0.869,
+  "macro_f1": 0.8532,
+  "false_positive_rate": 0.0,
+  "feature_importance": {
+    "bms_freq_hz": 0.101,
+    "bms_mean_iat_ms": 0.1136,
+    "bms_jitter_ms": 0.1285,
+    "duplicate_payload_ratio": 0.0305,
+    "rolling_counter_anomalies": 0.1651,
+    "signal_range_violations": 0.1516,
+    "unknown_id_count": 0.1154,
+    "can_id_entropy": 0.1944
+  },
+  "confusion_matrix": [
+    [
+      87,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      279,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      135,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      87,
+      0
+    ],
+    [
+      57,
+      0,
+      0,
+      0,
+      30
+    ]
+  ]
+}

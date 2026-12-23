@@ -37,11 +37,20 @@ class EventManager:
         self.is_paused: bool = False
 
     def switch_transport(self, new_transport: TransportBase) -> None:
-        """Swap between MockTransport and SerialTransport without rebuilding UI."""
+        """Swap between MockTransport and SerialTransport with full state isolation."""
         if self.transport.is_connected():
             self.transport.disconnect()
         self.transport = new_transport
+        self.reset_session_state()
+
+    def reset_session_state(self) -> None:
+        """Clear buffers, live telemetry snapshots, and DTCs so modes never mix."""
         self.clear_logs()
+        self.latest_bms = None
+        self.latest_vcu = None
+        self.latest_dtc = None
+        self.active_fault_mode = "NORMAL"
+        self.dtc_manager.clear_history()
 
     def clear_logs(self) -> None:
         """Clear frame/telemetry buffers while keeping the active connection."""
@@ -60,13 +69,10 @@ class EventManager:
 
     def tick(self, now: Optional[float] = None) -> TransportBatch:
         """Poll the active transport and update all live buffers and DTC state."""
-        if hasattr(self.transport, "poll_events"):
-            try:
-                batch = self.transport.poll_events(now=now)  # type: ignore[call-arg]
-            except TypeError:
-                batch = self.transport.poll_events()
-        else:
-            return TransportBatch(errors=["Invalid transport instance."])
+        try:
+            batch = self.transport.poll_events(now=now)  # type: ignore[call-arg]
+        except TypeError:
+            batch = self.transport.poll_events()
 
         for err in batch.errors:
             self.errors.append(err)
@@ -92,7 +98,6 @@ class EventManager:
             self.latest_vcu = batch.vcu_status
             self.vcu_history.append(batch.vcu_status)
 
-            # Sync DTC resolution when VCU clears all fault flags
             if batch.vcu_status.active_fault_flags == 0:
                 self.dtc_manager.resolve_all(timestamp=batch.vcu_status.timestamp)
 
